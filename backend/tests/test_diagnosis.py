@@ -151,3 +151,13 @@ def test_every_diagnosis_separates_evidence_causes_and_steps():
 def test_diagnose_results_only_returns_failures():
     results = [{"status": "PASSED"}, failed(ASSERTION, "AssertionError"), {"status": "SKIPPED"}]
     assert len(diagnose_results(results)) == 1
+
+
+def test_windows_paths_are_shown_with_single_backslashes():
+    trace = """conftest.py:28: in seed_users
+    with open(path, encoding="utf-8") as fh:
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\austi\\\\TestPilot-AI\\\\backend\\\\sample_app\\\\data\\\\seed_users.json'"""
+    msg = "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\austi\\\\data.json'\""
+    d = diagnose(failed(trace, msg, status="ERROR"))
+    assert "C:\\Users\\austi\\TestPilot-AI\\backend\\sample_app\\data\\seed_users.json should exist" in d["expected_behavior"]
+    assert "\\\\" not in d["expected_behavior"]

@@ -119,3 +119,20 @@ def test_demo_mode_is_predictable_and_fails_every_third_run():
     assert first["failed"] == 2
     assert third["failed"] == 3
     assert [r["status"] for r in run_demo(1)["results"]] == [r["status"] for r in first["results"]]
+
+
+def test_empty_captured_sections_are_not_recorded_as_output():
+    # pytest 9.2 on Windows writes these headers even when a test prints nothing
+    xml = """<testsuites><testsuite><testcase classname="t" name="test_quiet" file="t.py" time="0.001">
+<system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+--------------------------------- Captured Err ---------------------------------</system-out>
+</testcase><testcase classname="t" name="test_loud" file="t.py" time="0.001">
+<system-out>--------------------------------- Captured Out ---------------------------------
+hello
+--------------------------------- Captured Err ---------------------------------</system-out>
+</testcase></testsuite></testsuites>"""
+    quiet, loud = parse_junit_xml(xml)
+    assert quiet["actual_output"] == ""
+    assert loud["actual_output"] == "[Captured Out]\nhello"
