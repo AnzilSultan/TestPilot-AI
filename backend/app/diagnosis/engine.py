@@ -108,6 +108,9 @@ def extract_evidence(result: dict) -> Evidence:
         m = _EXCEPTION.match(line.strip())
         if m and _looks_like_exception(m.group("type")):
             exc_type, exc_msg = m.group("type"), (m.group("msg") or "").strip()
+            # Python escapes backslashes in repr() text, so Windows paths arrive
+            # as C:\\Users\\...; show them as the user would type them.
+            exc_msg = exc_msg.replace("\\\\", "\\")
             break
     if exc_type is None and any(line.lstrip().startswith("assert ") for line in error_lines):
         exc_type = "AssertionError"

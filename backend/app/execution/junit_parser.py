@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PASSED, FAILED, ERROR, SKIPPED = "PASSED", "FAILED", "ERROR", "SKIPPED"
 MAX_MESSAGE_CHARS = 300
+
+# pytest (with junit_logging=all) writes a header for each captured stream,
+# e.g. "------ Captured Out ------", even when the stream is empty.
+_SECTION_HEADER = re.compile(r"^-{3,} (Captured [^-]+?) -{3,}$")
 
 
 def _node_id(testcase: ET.Element) -> str:
@@ -23,6 +28,23 @@ def _node_id(testcase: ET.Element) -> str:
         parts.extend(classname[len(module_dotted) + 1:].split("."))
     parts.append(name)
     return "::".join(parts)
+
+
+def _clean_output(text: str) -> str:
+    """Drop empty "Captured ..." sections so a silent test records no output."""
+    sections: list[tuple[str | None, list[str]]] = [(None, [])]
+    for line in (text or "").splitlines():
+        m = _SECTION_HEADER.match(line.strip())
+        if m:
+            sections.append((m.group(1), []))
+        else:
+            sections[-1][1].append(line)
+    parts = []
+    for title, lines in sections:
+        body = "\n".join(lines).strip()
+        if body:
+            parts.append(f"[{title}]\n{body}" if title else body)
+    return "\n".join(parts)
 
 
 def _first_line(text: str) -> str:
@@ -48,7 +70,7 @@ def parse_testcase(testcase: ET.Element) -> dict:
         for p in testcase.findall("./properties/property")
     }
     output_parts = [
-        (testcase.findtext(tag) or "").strip() for tag in ("system-out", "system-err")
+        _clean_output(testcase.findtext(tag) or "") for tag in ("system-out", "system-err")
     ]
     output = "\n".join(part for part in output_parts if part)
 

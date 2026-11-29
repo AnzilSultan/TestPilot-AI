@@ -78,7 +78,7 @@ POST /api/executions/run ──► Module 3: run pytest ──► parse JUnit XM
 - Automatic diagnosis after every run
 - REST API used by the React frontend
 - Frontend: test selection, ERROR/SKIPPED statuses, evidence and possible causes on the diagnosis screen
-- 29 automated tests for the backend
+- 31 automated tests for the backend
 
 ## Technologies used
 
@@ -173,7 +173,7 @@ cd backend
 .venv\Scripts\python -m pytest
 ```
 
-Expected result: **29 passed** (one `StarletteDeprecationWarning` comes from the FastAPI test-client library, not from project code).
+Expected result: **31 passed** (one `StarletteDeprecationWarning` comes from the FastAPI test-client library, not from project code).
 
 The sample suite that Module 3 executes contains intentional failures and is **not** part of the command above. To run it directly:
 
@@ -240,7 +240,8 @@ Other failures in the same run are classified as `UNHANDLED_EXCEPTION` (TypeErro
 
 - Planned the work in Jira: epic SCRUM-5, tasks SCRUM-6 to SCRUM-12, Sprint 1.
 - Built the backend for Modules 3 and 4 (`backend/`): pytest runner, JUnit parser, result storage and history, rule-based diagnosis engine and REST API.
-- Wrote the sample application and test suite, and 29 automated backend tests.
+- Wrote the sample application and test suite, and 31 automated backend tests.
+- Validated the merged code on Windows and fixed two defects found there (SCRUM-12, PR #4).
 - Updated the Module 3 and 4 frontend screens and the API client (`src/views/ExecutionView.jsx`, `src/views/FailureDiagnosisView.jsx`, `src/components/ExecutionDetailModal.jsx`, `src/api.js`, `src/App.jsx`).
 - Managed the branches, commits and Pull Requests listed below.
 
@@ -278,8 +279,11 @@ Sprint: **Sprint 1: Automated Test Execution and Failure Diagnosis** (29 Nov –
 | `feature/SCRUM-7-automated-test-execution` | SCRUM-7, SCRUM-8 | PR #1 |
 | `feature/SCRUM-9-failure-diagnosis` | SCRUM-9, SCRUM-10, SCRUM-11 | PR #2 |
 | `docs/SCRUM-12-readme` | SCRUM-12 | PR #3 |
+| `fix/SCRUM-12-windows-output` | SCRUM-12 | PR #4 |
 
-### Commit history (Modules 3 & 4)
+### Commit history (Modules 3 & 4, up to PR #2)
+
+Later commits (README, validation fixes) are listed on GitHub: https://github.com/AnzilSultan/TestPilot-AI/commits/main
 
 ```
 88ba4b4  Merge pull request #2 from AnzilSultan/feature/SCRUM-9-failure-diagnosis
@@ -304,6 +308,8 @@ f2ee540  first commit
 |---|---|---|
 | [#1](https://github.com/AnzilSultan/TestPilot-AI/pull/1) | Automated test execution with result history (Module 3) | SCRUM-7, SCRUM-8 |
 | [#2](https://github.com/AnzilSultan/TestPilot-AI/pull/2) | Intelligent failure diagnosis and Module 3–4 integration | SCRUM-9, SCRUM-10, SCRUM-11 |
+| [#3](https://github.com/AnzilSultan/TestPilot-AI/pull/3) | README for Modules 3 and 4 and DevOps workflow | SCRUM-12 |
+| [#4](https://github.com/AnzilSultan/TestPilot-AI/pull/4) | Fix empty output sections and Windows paths found during validation | SCRUM-12 |
 
 ## Known limitations
 
