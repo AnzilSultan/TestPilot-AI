@@ -98,6 +98,11 @@ export default function FailureDiagnosisView({ failures, onNavigateToExecution }
                     </span>
                     <span className="text-xs text-slate-400">·</span>
                     <span className="text-xs font-mono text-slate-400">Linked to {activeReport.test_case_id}</span>
+                    {activeReport.confidence && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700" title="Confidence in the classification, not in the root cause">
+                        Classification confidence: {activeReport.confidence}
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-base font-bold text-white">{activeReport.test_name}</h3>
                 </div>
@@ -127,6 +132,32 @@ export default function FailureDiagnosisView({ failures, onNavigateToExecution }
                   </div>
                 </div>
 
+                {/* Observed Evidence (facts from the test output) */}
+                {activeReport.observed_evidence?.length > 0 && (
+                  <div className="p-4 rounded-lg bg-slate-950/70 border border-slate-800">
+                    <div className="flex items-center gap-2 text-xs font-mono font-semibold text-sky-400 mb-2">
+                      <Code className="w-3.5 h-3.5 text-sky-400" />
+                      <span>Observed Evidence (from the recorded output)</span>
+                    </div>
+                    <ul className="text-xs text-slate-300 space-y-1 font-mono">
+                      {activeReport.observed_evidence.map((e, i) => <li key={i}>• {e}</li>)}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Probable Causes (possibilities, not confirmed) */}
+                {activeReport.probable_causes?.length > 0 && (
+                  <div className="p-4 rounded-lg bg-slate-950/70 border border-slate-800">
+                    <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-400 mb-2">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Possible Causes (not confirmed)</span>
+                    </div>
+                    <ul className="text-xs text-slate-300 space-y-1">
+                      {activeReport.probable_causes.map((c, i) => <li key={i}>• {c}</li>)}
+                    </ul>
+                  </div>
+                )}
+
                 {/* Captured Traceback / Error Log */}
                 {activeReport.error_log && (
                   <div className="p-4 rounded-lg bg-slate-950 border border-slate-800">
@@ -147,7 +178,7 @@ export default function FailureDiagnosisView({ failures, onNavigateToExecution }
                 <div className="p-4 rounded-lg bg-gradient-to-r from-teal-950/30 to-slate-950 border border-teal-800/40">
                   <div className="flex items-center gap-2 text-xs font-mono font-bold text-teal-300 mb-2">
                     <Wrench className="w-4 h-4 text-teal-400" />
-                    <span>Suggested Corrective Action (Heuristic Recommendation)</span>
+                    <span>Suggested Debugging Steps</span>
                   </div>
                   <div className="text-xs text-slate-200 whitespace-pre-line leading-relaxed font-sans">
                     {activeReport.suggested_action}
@@ -156,7 +187,7 @@ export default function FailureDiagnosisView({ failures, onNavigateToExecution }
 
                 {/* Transparency Attribution Footer */}
                 <div className="pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                  <span>Engine: {activeReport.diagnostic_engine || 'Deterministic Rule Heuristics'}</span>
+                  <span>Engine: {activeReport.diagnostic_engine || 'Deterministic Rule Heuristics'}{activeReport.matched_rule ? ` · rule: ${activeReport.matched_rule}` : ''}</span>
                   <span>Evaluated Hypothesis (Unverified Root Cause)</span>
                 </div>
               </div>

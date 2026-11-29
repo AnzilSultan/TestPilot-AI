@@ -141,12 +141,13 @@ export default function App() {
     }
   };
 
-  const handleTriggerExecution = async (mode = 'demonstration') => {
+  const handleTriggerExecution = async (mode = 'demonstration', testIds = []) => {
     setIsExecuting(true);
     try {
       const res = await runExecution({
         project_id: activeProjectId,
         mode: mode,
+        test_ids: mode === 'pytest' && testIds.length > 0 ? testIds : null,
       });
 
       const modeLabel = mode === 'pytest' ? 'Pytest live runner' : 'Demonstration runner';
