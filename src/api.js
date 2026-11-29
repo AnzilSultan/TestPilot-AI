@@ -70,6 +70,12 @@ export async function runExecution(payload) {
   return res.json();
 }
 
+export async function fetchAvailableTests() {
+  const res = await fetch(`${BASE_URL}/executions/tests`);
+  if (!res.ok) throw new Error('Could not load test list');
+  return res.json();
+}
+
 export async function fetchExecutions(projectId) {
   const url = projectId ? `${BASE_URL}/executions?project_id=${projectId}` : `${BASE_URL}/executions`;
   const res = await fetch(url);

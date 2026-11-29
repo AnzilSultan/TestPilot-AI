@@ -5,7 +5,7 @@ export default function ExecutionDetailModal({ result, onClose, onNavigateToDiag
   if (!result) return null;
 
   const isPass = result.status === 'PASSED';
-  const isFail = result.status === 'FAILED' || result.status === 'FAIL';
+  const isFail = result.status === 'FAILED' || result.status === 'FAIL' || result.status === 'ERROR';
   const isFlaky = result.status === 'FLAKY';
 
   return (

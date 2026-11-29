@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Play, 
   Terminal, 
@@ -11,8 +11,10 @@ import {
   RefreshCw,
   Eye,
   ShieldCheck,
-  ChevronRight
+  ChevronRight,
+  MinusCircle
 } from 'lucide-react';
+import { fetchAvailableTests } from '../api';
 
 export default function ExecutionView({ 
   executions, 
@@ -25,6 +27,19 @@ export default function ExecutionView({
   onNavigateToDiagnosis
 }) {
   const [selectedMode, setSelectedMode] = useState('demonstration'); // 'demonstration' | 'pytest'
+  const [availableTests, setAvailableTests] = useState([]);
+  const [selectedTests, setSelectedTests] = useState([]); // empty = run the whole suite
+  const [testListError, setTestListError] = useState(null);
+
+  useEffect(() => {
+    if (selectedMode !== 'pytest' || availableTests.length > 0) return;
+    fetchAvailableTests()
+      .then((data) => { setAvailableTests(data.tests || []); setTestListError(null); })
+      .catch((err) => setTestListError(err.message));
+  }, [selectedMode, availableTests.length]);
+
+  const toggleTest = (id) =>
+    setSelectedTests((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]));
 
   const activeRun = currentExecution || executions[0] || null;
   const results = executionResults || [];
@@ -48,7 +63,7 @@ export default function ExecutionView({
         {/* Primary Run Trigger */}
         <div className="flex items-center gap-3">
           <button
-            onClick={() => onRunExecution(selectedMode)}
+            onClick={() => onRunExecution(selectedMode, selectedTests)}
             disabled={isExecuting}
             className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-slate-950 text-xs font-bold shadow-md shadow-teal-500/20 transition cursor-pointer disabled:opacity-50"
           >
@@ -116,6 +131,30 @@ export default function ExecutionView({
         </div>
       </div>
 
+      {/* Test Selection (pytest mode) */}
+      {selectedMode === 'pytest' && (
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-xs font-semibold text-slate-300 uppercase font-mono">
+              Select Tests ({selectedTests.length === 0 ? `all ${availableTests.length}` : `${selectedTests.length} of ${availableTests.length}`})
+            </h3>
+            <div className="flex gap-2 text-[11px] font-mono">
+              <button onClick={() => setSelectedTests(availableTests)} className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Select all</button>
+              <button onClick={() => setSelectedTests([])} className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Clear (run all)</button>
+            </div>
+          </div>
+          {testListError && <p className="text-xs text-rose-300">{testListError}</p>}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto">
+            {availableTests.map((id) => (
+              <label key={id} className="flex items-center gap-2 text-[11px] font-mono text-slate-300 px-2 py-1 rounded hover:bg-slate-800/50 cursor-pointer">
+                <input type="checkbox" checked={selectedTests.includes(id)} onChange={() => toggleTest(id)} className="accent-teal-500" />
+                <span className="truncate" title={id}>{id.split('::').slice(1).join('::')}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Execution Run Summary Banner */}
       {activeRun && (
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 shadow-sm">
@@ -147,6 +186,18 @@ export default function ExecutionView({
                   <span className="font-bold text-rose-300">{activeRun.failed}</span>
                 </div>
               )}
+              {activeRun.errors > 0 && (
+                <div className="px-3 py-1 rounded-lg bg-orange-950/40 border border-orange-800/40 text-xs font-mono">
+                  <span className="text-orange-400">of which errors: </span>
+                  <span className="font-bold text-orange-300">{activeRun.errors}</span>
+                </div>
+              )}
+              {activeRun.skipped > 0 && (
+                <div className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono">
+                  <span className="text-slate-400">Skipped: </span>
+                  <span className="font-bold text-slate-300">{activeRun.skipped}</span>
+                </div>
+              )}
               <div className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono flex items-center gap-1.5 text-slate-400">
                 <Clock className="w-3.5 h-3.5 text-slate-500" />
                 <span>{activeRun.duration_ms} ms</span>
@@ -170,6 +221,8 @@ export default function ExecutionView({
               <tbody className="divide-y divide-slate-800/60">
                 {results.map((res) => {
                   const isFail = res.status === 'FAILED' || res.status === 'FAIL';
+                  const isError = res.status === 'ERROR';
+                  const isSkipped = res.status === 'SKIPPED';
                   const isFlaky = res.status === 'FLAKY';
                   const isPass = res.status === 'PASSED';
 
@@ -186,6 +239,18 @@ export default function ExecutionView({
                           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
                             <XCircle className="w-3 h-3 text-rose-400" />
                             FAILED
+                          </span>
+                        )}
+                        {isError && (
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-orange-500/15 text-orange-300 border border-orange-500/30">
+                            <AlertTriangle className="w-3 h-3 text-orange-400" />
+                            ERROR
+                          </span>
+                        )}
+                        {isSkipped && (
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-500/15 text-slate-300 border border-slate-500/30">
+                            <MinusCircle className="w-3 h-3 text-slate-400" />
+                            SKIPPED
                           </span>
                         )}
                         {isFlaky && (
